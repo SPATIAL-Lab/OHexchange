@@ -9,9 +9,12 @@ d18O_ut_raw <- as.matrix(data.frame(lapply(d18O_ut, as.numeric)))
 # Keep only the relevant columns
 d18O_ut <- as.matrix(d18O_ut_raw[, c("d18O", "StDev")])
 
+tooth <- match(d18O_m$Tooth.ID, d18O_ut$Tooth.ID) #telling which position of the first match between the first argument and second. (which position in d18O_m shows the untreated values for each tooth)
+
 #Bundle for JAGS
 data_list <- list(
-  nsamples = nrow(d18O_m), #80 total samples (10 teeth*7 treatments + 10 untreated samples)
+  # nsamples = nrow(d18O_m), # This is what we put in originally. It has a length of 80 (all treatments+untreated samps). However, it's length differs from the d18O_m value in this list, which only includes the treated values, which may be causing an error.
+  nsamples = nrow(d18O_m_treated), # Now it has the same length as the d18O_m that we have in this list
   nteeth = length(unique(tooth)), #10 total teeth
   tooth = tooth,            #  a vector that tells which indicies in 'd18O_m' contain the untreated data for each tooth
   d18O_m = d18O_m_treated,          # just the d18O and SD for all the treatments
@@ -20,11 +23,11 @@ data_list <- list(
   d18O_ut = d18O_ut         # d18O and StDev of all untreated teeth
 )
 
-inits <- function() {
+inits <- function() { # inits = initial values
   list(
     f = c(0.8, 0.1, 0.1),         # a reasonable starting mixture
-    a_ex_acid = 1.02,
-    a_ex_water = 1.02,
+    a_ex_acid = 1.02, # fractionation factor between acid and tooth (estimate)
+    a_ex_water = 1.02, # fractionation factor between water and tooth (estimate)
     d18O_t = rnorm(data_list$nteeth, 0, 1)  # random inits for each tooth
   )
 }

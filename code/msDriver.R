@@ -11,7 +11,7 @@ d18O_ut = result[result$Treatment.Number == 0, ]
 d18O_m = result[result$Treatment.Number != 0, ]
 
 # Tooth index linking d18O_m to d18O_ut
-tooth = match(d18O_m$Tooth.ID, d18O_ut$Tooth.ID)
+tooth = match(d18O_m$Tooth.ID, d18O_ut$Tooth.ID) #telling which position of the first match between the first argument and second. (which position in d18O_m shows the untreated values for each tooth)
 
 # Treatment water d18O
 d18O_w = treat$Rinse.d18O[match(d18O_m$Treatment.Number, treat$Treatment.Number)]
