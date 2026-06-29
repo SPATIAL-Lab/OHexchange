@@ -39,7 +39,7 @@ plot(d18O_m$d18O, post$BUGSoutput$median$d18O_p, pch = 21,
      xlab = expression("Measured δ"^18 * "O"), 
      ylab = expression("Predicted δ"^18 *"O"))
 abline(0, 1)
-legend("bottom", 
+legend("bottom",
        legend = treat$Rinse.d18O, 
        pch = 21, 
        pt.bg = 1:7, 

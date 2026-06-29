@@ -1,5 +1,6 @@
+#Read in datasets
 d18O_m_raw <- read.csv("data/BRT1-T7results.csv", stringsAsFactors = FALSE)
-treated_idx <- which(d18O_raw$Treatment.Number  != 0)
+treated_idx <- which(d18O_m_raw$Treatment.Number  != 0) #which treatments are not equal to zero (i.e. all the actual treatments)
 # Keep only the relevant columns
 d18O_m <- as.matrix(d18O_m_raw[, c("d18O", "StDev")])
 d18O_m_treated <- d18O_m[treated_idx, ]  # keep only treated rows
@@ -8,15 +9,15 @@ d18O_ut_raw <- as.matrix(data.frame(lapply(d18O_ut, as.numeric)))
 # Keep only the relevant columns
 d18O_ut <- as.matrix(d18O_ut_raw[, c("d18O", "StDev")])
 
-
+#Bundle for JAGS
 data_list <- list(
-  nsamples = nrow(d18O_m),
-  nteeth = length(unique(tooth)),
-  tooth = tooth,            # vector of tooth indices for each sample (1..nteeth)
-  d18O_m = d18O_m_treated,          # matrix nsamples x 2: col1 = observed, col2 = sd
-  d18O_a = d18O_a,          # acid composition for each sample (or scalar)
-  d18O_w = d18O_w,          # water composition for each sample (or scalar)
-  d18O_ut = d18O_ut         # nteeth x 2 matrix: prior mean, prior sd for each tooth
+  nsamples = nrow(d18O_m), #80 total samples (10 teeth*7 treatments + 10 untreated samples)
+  nteeth = length(unique(tooth)), #10 total teeth
+  tooth = tooth,            #  a vector that tells which indicies in 'd18O_m' contain the untreated data for each tooth
+  d18O_m = d18O_m_treated,          # just the d18O and SD for all the treatments
+  d18O_a = d18O_a,          # vector with acid composition for each sample (length of 70, list the composition of the treatment acid in chronological order)
+  d18O_w = d18O_w,          # same as above but for the water composition
+  d18O_ut = d18O_ut         # d18O and StDev of all untreated teeth
 )
 
 inits <- function() {
