@@ -5,9 +5,9 @@ treated_idx <- which(d18O_m_raw$Treatment.Number  != 0) #which treatments are no
 d18O_m <- as.matrix(d18O_m_raw[, c("d18O", "StDev")])
 d18O_m_treated <- d18O_m[treated_idx, ]  # keep only treated rows
 
-d18O_ut_raw <- as.matrix(data.frame(lapply(d18O_ut, as.numeric)))
-# Keep only the relevant columns
-d18O_ut <- as.matrix(d18O_ut_raw[, c("d18O", "StDev")])
+d18O_ut_raw = result[result$Treatment.Number == 0, ]
+# d18O_ut_raw <- as.matrix(data.frame(lapply(d18O_ut, as.numeric))) This was in here but I don't think it neccesary
+d18O_ut <- as.matrix(d18O_ut_raw[, c("d18O", "StDev")]) # Keep only the relevant columns
 
 tooth <- match(d18O_m$Tooth.ID, d18O_ut$Tooth.ID) #telling which position of the first match between the first argument and second. (which position in d18O_m shows the untreated values for each tooth)
 
@@ -36,18 +36,24 @@ parameters <- c("f", "a_ex_acid", "a_ex_water", "d18O_t", "d18O_p")
 
 library(rjags)
 jags_model <- jags.model(textConnection(jags_code), data = data_list, inits = inits, n.chains = 3)
-update(jags_model, 2000)
+update(jags_model, 2000) # updates and re-fits the model, burn-in of length 2000.
 
-samps <- coda.samples(jags_model, variable.names = parameters, n.iter = 10000)
+samps <- coda.samples(jags_model, variable.names = parameters, n.iter = 10000) # To run model for 10,000 iterations after burn-in
 
 df <- as.data.frame(as.matrix(samps))
 
 # Compute posterior mean predicted value for each sample
-d18O_p_means <- colMeans(df[, grep("^d18O_p", names(df))])
-
+d18O_p_means <- colMeans(df[, grep("^d18O_p", names(df))]) # "^" means "starts with", so the 'grep' function is looking for names in the dataframe that start with "d18O_p"
+# The df makes a dataframe of just the predicted values, and then the mean of each column is taken.
+# Ultimately, this allows d18O_p_means to have 70 values that correspond with our 70 measured values
 
 # Plot measured vs predicted
 plot(d18O_m_treated[,1], d18O_p_means,
      xlab = "Observed δ18O", ylab = "Predicted δ18O",
-     main = "Model fit: observed vs. predicted")
+     main = "Model fit: observed vs. predicted" #,
+     #col = as.factor(treat$Rinse$d18O),
+     #pch = as.factor(treat$Acid.d18O))
+)
 abline(0, 1, col = "red", lty = 2)
+legend("bottomright", legend = unique(treat$Rinse.d18O), pch = 21, 
+       pt.bg = 1:7, cex = 0.8, ncol = 2, title = "Rinse Water d18O", bty = "n")

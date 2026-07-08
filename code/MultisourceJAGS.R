@@ -18,7 +18,7 @@ model {
   
   # Dirichlet prior on mixture weights (tooth, acid, water)
   # Example: uninformative = c(1,1,1) ; if you expect water to dominate use e.g. c(1,1,8)
-  f[1:3] ~ ddirch(c(1, 1, 1))
+  f[1:3] ~ ddirch(c(1, 10000, 8))
   
   # priors for exchange/fractionation factors
   a_ex_acid  ~ dunif(0.95, 1.3)
