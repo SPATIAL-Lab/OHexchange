@@ -5,6 +5,13 @@ treated_idx <- which(d18O_m_raw$Treatment.Number  != 0) #which treatments are no
 d18O_m <- as.matrix(d18O_m_raw[, c("d18O", "StDev")])
 d18O_m_treated <- d18O_m[treated_idx, ]  # keep only treated rows
 
+#I'm going to repeat everything above, but this time have a few more columns so that color-coding the plot can be done more easily
+library(dplyr) #so I can use the 'arrange' function to make sure the data stays in the proper order
+d18O_m_raw2 <- arrange(merge(d18O_m_raw, treat, by = "Treatment.Number", all.x = TRUE), Tooth.ID)
+treated_idx2 <- which(d18O_m_raw2$Treatment.Number  != 0)
+d18O_m2 <- as.matrix(d18O_m_raw2[, c("d18O", "StDev", "Acid.d18O", "Rinse.d18O")])
+d18O_m_treated2 <- d18O_m2[treated_idx2, ]  # keep only treated rows
+
 d18O_ut_raw = result[result$Treatment.Number == 0, ]
 # d18O_ut_raw <- as.matrix(data.frame(lapply(d18O_ut, as.numeric))) This was in here but I don't think it neccesary
 d18O_ut <- as.matrix(d18O_ut_raw[, c("d18O", "StDev")]) # Keep only the relevant columns
@@ -50,10 +57,8 @@ d18O_p_means <- colMeans(df[, grep("^d18O_p", names(df))]) # "^" means "starts w
 # Plot measured vs predicted
 plot(d18O_m_treated[,1], d18O_p_means,
      xlab = "Observed δ18O", ylab = "Predicted δ18O",
-     main = "Model fit: observed vs. predicted" #,
-     #col = as.factor(treat$Rinse$d18O),
-     #pch = as.factor(treat$Acid.d18O))
-)
+     main = "Model fit: observed vs. predicted")
+
 abline(0, 1, col = "red", lty = 2)
 legend("bottomright", legend = unique(treat$Rinse.d18O), pch = 21, 
        pt.bg = 1:7, cex = 0.8, ncol = 2, title = "Rinse Water d18O", bty = "n")
