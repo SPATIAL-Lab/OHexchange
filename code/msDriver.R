@@ -31,25 +31,83 @@ View(post$BUGSoutput$summary)
 traceplot(post)
 dev.off()
 
+# Making a few extra items to make plotting easier
+unique_idx    <- !duplicated(treat$Rinse.d18O) # To only plot unique values for d18O on the legend (rinse)
+legend_d18O <- sort(treat$Rinse.d18O[unique_idx]) 
+legend_colors <- (1:7)[unique_idx]
+
+# Doing the same as above but for the acid
+unique_ida    <- !duplicated(treat$Acid.d18O)
+legend_d18Oa <- sort(treat$Acid.d18O[unique_ida])
+legend_shapes <- c(22, 21, 24)
+
+library(dplyr)
+
+d18O_m2 <- d18O_m # For coloring points on graph properly
+d18O_m2 <- d18O_m2 %>%
+  mutate(new_col = case_when(
+    Treatment.Number %in% c(1, 2, 3) ~ 4,
+    Treatment.Number %in% c(4, 6) ~ 1,
+    Treatment.Number %in% c(7) ~ 5,
+    Treatment.Number %in% c(5) ~ 7,
+    
+    .default = NA
+  ))
+
+d18O_m2 <- d18O_m2 %>% # Same as above but for the acid
+  mutate(new_col2 = case_when(
+    Treatment.Number %in% c(1) ~ 22,
+    Treatment.Number %in% c(2, 4, 5, 6, 7) ~ 21,
+    Treatment.Number %in% c(3) ~ 24,
+    
+    .default = NA
+  ))
+
 # Compare predicted with measured
 par(mar = c(8, 5, 2, 5)) # Plot margins, default is c(5.1, 4.1, 4.1, 2.1), c(bottom, left, top, right)
-par(mgp = c(2, 0.7, 0))  # Axis label positions, default is c(3, 1, 0), c(label distance, number distance, tick marks)
-plot(d18O_m$d18O, post$BUGSoutput$median$d18O_p, pch = 21, 
-     bg = d18O_m$Treatment.Number, 
+par(mgp = c(2, 0.7, 0), family = "serif")  # Axis label positions, default is c(3, 1, 0), c(label distance, number distance, tick marks)
+plot(d18O_m$d18O, post$BUGSoutput$median$d18O_p, 
+    # bg = d18O_m$Treatment.Number, 
+    bg = d18O_m2$new_col,
+    pch = d18O_m2$new_col2,
      xlab = expression("Measured δ"^18 * "O"), 
      ylab = expression("Predicted δ"^18 *"O"))
 abline(0, 1)
-legend("bottom",
-       legend = treat$Rinse.d18O, 
-       pch = 21, 
-       pt.bg = 1:7, 
-       bty = "y", 
+legend("bottomright",
+       legend = legend_d18O,
+       pch = 21,
+       pt.bg = legend_colors,
+       bty = "y",
        xpd = NA,
        title = expression("Rinse δ"^18 * "O (‰)"),
-       inset = c(0, -0.68),
-       ncol = 7,
+       inset = c(0.03, 0.03),
+       ncol = 1,
        cex = 0.8)
-title(expression("Modeled δ"^18 * "O Matches Measured δ"^18 * "O"))
+legend("bottomright",
+       legend = legend_d18Oa,
+       pch = legend_shapes,
+       bty = "y",
+       xpd = NA,
+       title = expression("Acid δ"^18 * "O (‰)"),
+       inset = c(0.29, 0.03),
+       ncol = 1,
+       cex = 0.8)
+title("Rinse exchange model")
+#title(expression("Modeled δ"^18 * "O Matches Measured δ"^18 * "O"))
+
+# Getting R^2 of single source model
+cor(d18O_m$d18O, post$BUGSoutput$median$d18O_p)^2
+
+# Making a more zoomed-in version for easier comparison with the multi-source
+plot(d18O_m$d18O, post$BUGSoutput$median$d18O_p, 
+     # bg = d18O_m$Treatment.Number, 
+     bg = d18O_m2$new_col,
+     pch = d18O_m2$new_col2,
+     xlab = expression("Measured δ"^18 * "O"), 
+     ylab = expression("Predicted δ"^18 *"O"),
+     xlim = c(-5, -3),
+     ylim = c(-5, -3))
+abline(0, 1)
 
 # Statistical tests on the data
 # Organizing measured and predicted values into a neat data frame

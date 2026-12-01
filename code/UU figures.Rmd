@@ -1,0 +1,292 @@
+---
+title: "Figures for UU"
+output: html_document
+date: "2026-08-06"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(ggplot2)
+
+teethdata <- read.csv('/Users/benrivera/OHexchange/data/Data for R.csv')
+
+#Required Components
+t1diff <- (teethdata$UT.T1) * -1
+t2diff <- (teethdata$UT.T2) * -1
+t3diff <- (teethdata$UT.T3) * -1
+t4diff <- (teethdata$UT.T4) * -1
+t5diff <- (teethdata$UT.T5) * -1
+t6diff <- (teethdata$UT.T6) * -1
+t7diff <- (teethdata$UT.T7) * -1
+
+#Average D18O of t1-4, t6
+(mean(t1diff) + mean(t2diff) + mean(t3diff) + mean(t4diff) + mean(t6diff))/5 #Average is ~0.79
+
+SD1 <- c(mean(t1diff), mean(t2diff), mean(t3diff), mean(t4diff), mean(t6diff))
+sd(SD1) # Standard deviation is ~0.13
+
+```
+
+```{r}
+# New Plot With Everything
+
+data_list2 <- list(t1diff, t2diff, t3diff, t4diff, t5diff, t6diff, t7diff)
+D18O_means <- sapply(data_list2, mean, na.rm = TRUE) #Calculating mean D18O to put on barplot
+par(mar = c(5.1, 4.1, 4.1, 8)) #par(mar = c(5.1, 4.1, 4.1, 2.1)) are default values, previously had it set to par(mar = c(5, 7, 4, 9))
+par(family = "serif", font.axis = 1, font.lab = 1)
+boxplot(data_list2, 
+        ylab = expression("Δ"^18 * "O (‰)"), 
+        xlab = "Treatment Number",
+        ylim = c(-0.5, 4.5),
+        col = c("#C8E4F8", "#FDEFC3", "#F7CBB0", "#C8E4F8", "#C8E4F8", "#C8E4F8", "#C8E4F8"),
+        border = c("#009E73", "#009E73", "#009E73", "#D55E00", "#0072B2","#D55E00", "#E69F00"),
+        xaxt = "n")
+# Adding text with the mean values of D18O
+text(x = 1:7, 
+     y = D18O_means + 0.65,         
+     labels = round(D18O_means, 2), 
+     cex = 0.8,           
+     col = "black",
+     family = "serif",
+     font = 2)
+# Dotted Line
+abline(h = 0, col = "black", lty = 2)
+#X-axis numbers
+axis(1, at = 1:7, labels = c("1", "2", "3", "4", "5", "6", "7"))
+# First Legend
+legend("topleft", 
+       legend = c("-46.9‰", "-10.1‰", "250‰"),
+       fill = c("#C8E4F8", "#FDEFC3", "#F7CBB0"),          
+       bty = "y",                   
+       title = expression("Fill: Acid δ"^18 * "O"),   
+       inset = c(0.3, 0.025),
+       xpd = NA,
+       cex = 0.9) 
+# Second Legend
+legend("topleft",
+       legend = c("-46.9‰", "-10.1‰", "51.45‰", "250‰"),
+       fill = c("#D55E00", "#009E73", "#E69F00", "#0072B2"),
+       bty = "y",
+       title = expression("Outline: Rinse δ"^18 * "O"),
+       inset = c(0.02, 0.025),
+       xpd = NA,
+       cex = 0.9)
+```
+
+```{r}
+
+# Rinse d18O vs D18O
+mmat <- rbind(t1diff, t2diff, t3diff) #first getting the averages for each tooth for each treatment with each rinse
+lmat <- rbind(t4diff, t6diff)
+mr_avg <- colMeans(mmat)
+lr_avg <- colMeans(lmat)
+
+data_list3 <- list(lr_avg, mr_avg, t7diff, t5diff)
+boxplot(data_list3, at = x_positions, names = x_positions,
+        boxwex = 20,
+        xaxt = "n",
+        xlim = c(-50, 260),
+        xlab = expression("Rinse δ"^18 * "O (‰)"),
+        ylab = expression("Δ"^18 * "O (‰)"),
+        main = expression("Correlation Between Rinse δ"^18 * "O and Shift Magnitude"))
+axis(side = 1, at = seq(-45, 260, by = 25))
+abline(v = 0, lty = 2, col = "black")
+
+# Acid d18O vs D18O
+mamat <- rbind(t2diff, t4diff, t5diff, t6diff, t7diff)
+ma_avg <- colMeans(mamat)
+x_positions2 <- c(-46.90, -10.29, 250)
+
+data_list4 <- list(t1diff, ma_avg, t3diff)
+boxplot(data_list4, at = x_positions2, names = x_positions2,
+        boxwex = 20,
+        xaxt = "n",
+        xlim = c(-50, 260),
+        xlab = expression("Acid δ"^18 * "O (‰)"),
+        ylab = expression("Δ"^18 * "O (‰)"),
+        main = expression("Correlation Between Acid δ"^18 * "O and Shift Magnitude"))
+axis(side = 1, at = seq(-45, 260, by = 25))
+abline(v = 0, lty = 2, col = "black")
+```
+
+```{r}
+# Figure to show lack of correlation between D18O and untreated enamel value
+# Big Delta vs Little Delta
+# Increase margins for legend
+# Make plot
+par(mar = c(5, 7, 4, 9))
+plot(teethdata$UT.Data, -1* (teethdata$UT.T5), col = "#D5B300", 
+     pch = 19, 
+     xlab = expression("δ"^18 * "O of Control Teeth (‰)"), 
+     ylab = expression("Δ"^18 * "O (‰)"), 
+     ylim = c(0.2, 5))
+points(teethdata$UT.Data, -1* (teethdata$UT.T2), col = "#0072B2", pch = 19)
+points(teethdata$UT.Data, -1* (teethdata$UT.T3), col = "#E69F00", pch = 19)
+points(teethdata$UT.Data, -1* (teethdata$UT.T4), col = "#56B4E9", pch = 19)
+points(teethdata$UT.Data, -1* (teethdata$UT.T1), col = "#009E73", pch = 19)
+points(teethdata$UT.Data, -1* (teethdata$UT.T6), col = "#D55E00", pch = 19)
+points(teethdata$UT.Data, -1* (teethdata$UT.T7), col = "#CC79A7", pch = 19)
+# Legend
+legend("right",
+       legend = c("1", "2", "3", "4", "5", "6", "7"),
+       fill = c("#009E73", "#0072B2", "#E69F00", "#56B4E9", "#D5B300", "#D55E00", "#CC79A7"),
+       bty = "y",
+       title = "Treatment",
+       inset = c(-0.225, 0),
+       xpd = NA,
+       cex = 0.9)
+```
+
+```{r}
+#Correlation of all the points
+#Correlation tests
+cor5 <- cor.test(teethdata$UT.Data, -1* (teethdata$UT.T5))
+cor1 <- cor.test(teethdata$UT.Data, -1* (teethdata$UT.T1))
+cor2 <- cor.test(teethdata$UT.Data, -1* (teethdata$UT.T2))
+cor3 <- cor.test(teethdata$UT.Data, -1* (teethdata$UT.T3))
+cor4 <- cor.test(teethdata$UT.Data, -1* (teethdata$UT.T4))
+cor6 <- cor.test(teethdata$UT.Data, -1* (teethdata$UT.T6))
+cor7 <- cor.test(teethdata$UT.Data, -1* (teethdata$UT.T7))
+
+(cor1$estimate + cor2$estimate + cor3$estimate + cor4$estimate + cor5$estimate + cor6$estimate + cor7$estimate)/7
+#Correlation plot
+# Create a new dataframe for correlation analysis
+# We'll keep UT.Data as is, and use the negatively transformed UT.T* columns
+corr_df <- data.frame(
+  UT.Data = teethdata$UT.Data,
+  UT.T1 = -1 * teethdata$UT.T1,
+  UT.T2 = -1 * teethdata$UT.T2,
+  UT.T3 = -1 * teethdata$UT.T3,
+  UT.T4 = -1 * teethdata$UT.T4,
+  UT.T5 = -1 * teethdata$UT.T5,
+  UT.T6 = -1 * teethdata$UT.T6,
+  UT.T7 = -1 * teethdata$UT.T7
+)
+
+# Calculate the correlation matrix for this new dataframe
+correlation_matrix <- cor(corr_df)
+
+# Print the correlation matrix
+print(correlation_matrix)
+
+library(corrplot)
+corrplot(correlation_matrix, method = "ellipse")
+```
+```{r}
+#Table of correlations
+# First, create a sample dataframe that matches your structure
+# (You would skip this part since you already have 'teethdata')
+set.seed(42) # for reproducible results
+teethdata <- data.frame(
+  UT.Data = rnorm(20, 15, 2),
+  UT.T1 = rnorm(20, 5, 1),
+  UT.T2 = rnorm(20, 5, 1),
+  UT.T3 = rnorm(20, 5, 1),
+  UT.T4 = rnorm(20, 5, 1),
+  UT.T5 = rnorm(20, 5, 1),
+  UT.T6 = rnorm(20, 5, 1),
+  UT.T7 = rnorm(20, 5, 1)
+)
+
+# 1. Define the names of the columns you want to test against UT.Data
+treatment_columns <- c("UT.T1", "UT.T2", "UT.T3", "UT.T4", "UT.T5", "UT.T6", "UT.T7")
+
+# 2. Use lapply to apply cor.test to each column
+# The function inside lapply takes each column name ('col') and runs the test
+all_correlation_tests <- lapply(treatment_columns, function(col) {
+  cor.test(teethdata$UT.Data, -1 * teethdata[[col]])
+})
+
+# 3. (Optional) Name the elements in the results list for clarity
+names(all_correlation_tests) <- treatment_columns
+
+# 4. Print the results for one of the tests to see the output
+print(all_correlation_tests$UT.T1)
+
+# You can also view all results at once
+# print(all_correlation_tests)
+
+# You might need to install these packages if you haven't already
+# install.packages("broom")
+# install.packages("dplyr")
+
+library(broom)
+library(dplyr)
+
+# (We'll use the same 'teethdata' and 'treatment_columns' from the first example)
+
+# 1. Run the same lapply code as before
+all_correlation_tests <- lapply(treatment_columns, function(col) {
+  cor.test(teethdata$UT.Data, -1 * teethdata[[col]])
+})
+names(all_correlation_tests) <- treatment_columns
+
+# 2. Use broom::tidy() to convert each test result into a neat row
+# bind_rows() then combines all of them into a single data frame
+summary_table <- bind_rows(lapply(all_correlation_tests, tidy), .id = "treatment_group")
+
+# 3. Print the final summary table
+print(summary_table)
+```
+
+```{r}
+
+#anova testing
+library(tidyr)
+anova <- read.csv("/Users/benrivera/OHexchange/data/ANOVA.csv")
+
+anovatooth <- aov(T1.Data + T2.Data + T3.Data + T4.Data + T5.Data + T6.Data + T7.Data ~ Tooth.Number, data = teethdata)
+summary(anovatooth)
+
+# ANOVA of all treatments
+longformat1 <- pivot_longer(anova,  #must reorient the data so the ANOVA runs properly
+                           cols = starts_with("Tooth"),  
+                           names_to = "Tooth.ID",
+                           values_to = "Value")
+
+anova_treatment <- aov(Value ~ Treatment, data = longformat1)
+summary(anova_treatment) # P-value 0.333
+
+#Anova of treatments 1-4, 6
+subset_data <- subset(anova, Treatment %in% c(1, 2, 3, 4, 6))
+
+longformat2 <- pivot_longer(subset_data,
+    cols = starts_with("Tooth"),
+    names_to = "Tooth.ID",
+    values_to = "Value")
+ 
+anova_sub_t <- aov(Value ~ Treatment, data = longformat2)
+summary(anova_sub_t) # P-value = 0.747, indicating that the difference between these groups is not statistically significant
+
+# Anova of all trials except 7
+all_but_7 <- subset(anova, Treatment %in% c(1, 2, 3, 4, 5, 6))
+
+longformat3 <- pivot_longer(all_but_7,
+                            cols = starts_with("Tooth"),
+                            names_to = "Tooth.ID",
+                            values_to = "Value")
+
+anova_ab7 <- aov(Value ~ Treatment, data = longformat3)
+summary(anova_ab7) #P-value 0.0278
+
+# Anova of all trials except 5
+all_but_5 <- subset(anova, Treatment %in% c(1, 7))
+
+longformat4 <- pivot_longer(all_but_5,
+                            cols = starts_with("Tooth"),
+                            names_to = "Tooth.ID",
+                            values_to = "Value")
+
+anova_ab5 <- aov(Value ~ Treatment, data = longformat4)
+summary(anova_ab5)
+
+#T-Test for 4 vs 4r (see if the difference is significant)
+
+t.test(t4diff, t6diff)
+#The p-value is greater than 0.05, and thus we can conclude that the difference between these two groups is not statistically significant.
+
+
+```

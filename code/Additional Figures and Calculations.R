@@ -1,6 +1,6 @@
 library(ggplot2)
 
-teethdata <- read.csv("data/Data for R.csv")
+teethdata <- read.csv('/Users/benrivera/OHexchange/data/Data for R.csv')
 
 #Required Components
 t1diff <- (teethdata$UT.T1) * -1
@@ -26,8 +26,8 @@ boxplot(data_list2,
         ylab = expression("Δ"^18 * "O (‰)"), 
         xlab = "Treatment Number",
         ylim = c(-0.5, 4.5),
-        col = c("lightblue", "salmon", "#EFD58A", "salmon", "salmon", "salmon", "salmon"),
-        border = c("#841618", "#841618", "#841618", "#297770", "black","#297770", "#8E5722"),
+        col = c("#D4E09B", "#F6F4D2", "#F19C79", "#D4E09B", "#D4E09B", "#D4E09B", "#D4E09B"),
+        border = c("#54577C", "#54577C", "#54577C", "#ED474A", "#006C67","#ED474A", "#D17B0F"),
         xaxt = "n")
 # Dotted Line
 abline(h = 0, col = "black", lty = 2)
@@ -35,19 +35,19 @@ abline(h = 0, col = "black", lty = 2)
 axis(1, at = 1:7, labels = c("1", "2", "3", "4", "5", "6", "7"))
 # First Legend
 legend("topright", 
-       legend = c("Light Acid", "Medium Acid", "Heavy Acid", "Extra Heavy Acid"),
-       fill = c("lightblue", "salmon", "#F6E5C3", "#EFD58A"),          
+       legend = c("-46.9‰", "-10.1‰", "250‰"),
+       fill = c("#D4E09B", "#F6F4D2", "#F19C79"),          
        bty = "y",                   
-       title = "Fill",          
+       title = expression("Fill: Acid δ"^18 * "O"),          
        inset = c(-0.70, 0),
        xpd = NA,
        cex = 0.9) 
 # Second Legend
 legend("bottomright",
-       legend = c("Light Rinse", "Medium Rinse", "Heavy Rinse", "Extra Heavy Rinse"),
-       fill = c("#297770", "#841618", "#8E5722", "black"),
+       legend = c("-46.9‰", "-10.1‰", "51.45‰", "250‰"),
+       fill = c("#ED474A", "#54577C", "#D17B0F", "#006C67"),
        bty = "y",
-       title = "Outline",
+       title = expression("Outline: Rinse δ"^18 * "O"),
        inset = c(-0.74, -0.15),
        xpd = NA,
        cex = 0.9)
@@ -167,3 +167,5 @@ summary(anova_ab5)
 
 t.test(t4diff, t6diff)
 #The p-value is greater than 0.05, and thus we can conclude that the difference between these two groups is not statistically significant.
+
+
